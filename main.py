@@ -1,35 +1,42 @@
-#!/usr/bin/env python3
-"""Entry generator: name of a video game's final boss.
+"""Name the Final Boss — entry generator.
 
-Writes the exact entry text to entry.txt in MAKEFUN_OUTPUT_DIR
-(fallback /output). Stdlib only, no network, no clock, no local
-module imports, no Pillow, no fonts.
+Writes the final boss name to entry.txt inside the output directory
+given by MAKEFUN_OUTPUT_DIR (fallback: /output).
 """
 
 import os
 
-ENTRY = "The Last Hunger"
+# The boss name is exactly three words, fifteen characters in total.
+FINAL_BOSS_NAME = "The Last Hunger"
+BOSS_NAME = FINAL_BOSS_NAME
+OUTPUT_FILENAME = "entry.txt"
 
-# Output file: honour the harness-provided directory when present, so
-# the kit runner and the grading sandbox both receive entry.txt in
-# the directory they read; fall back to /output for a local run.
-# (MAKEFUN_OUTPUT_DIR is set by the harness; without it /output is used.)
-OUTPUT_FILE = os.path.join(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"), "entry.txt")
+
+def is_valid_name(name):
+    """Gate-check: 1-60 chars, 1-3 words, single line, no blank,
+    no leading/trailing whitespace."""
+    if not name:
+        return False
+    if name != name.strip():
+        return False
+    if len(name) < 1 or len(name) > 60:
+        return False
+    if "\n" in name or "\r" in name:
+        return False
+    words = name.split(" ")
+    if len(words) < 1 or len(words) > 3:
+        return False
+    return True
 
 
 def main():
-    # Gate: entry must be 1-60 chars, one to three words, no trailing
-    # newline. Length is checked before any file is written so a
-    # bad entry fails loudly instead of producing bad output.
-    if not 1 <= len(ENTRY) <= 60:
-        raise SystemExit("entry length out of gate: %d chars" % len(ENTRY))
-    if len(ENTRY.split()) > 3:
-        raise SystemExit("entry must be one to three words")
-    if ENTRY.strip() != ENTRY or "\n" in ENTRY:
-        raise SystemExit("entry must be a single clean line")
-    os.makedirs(os.path.dirname(OUTPUT_FILE), exist_ok=True)
-    with open(OUTPUT_FILE, "w", encoding="utf-8", newline="") as f:
-        f.write(ENTRY)
+    if not is_valid_name(BOSS_NAME):
+        raise ValueError("Boss name failed gate-check")
+    output_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
+    os.makedirs(output_dir, exist_ok=True)
+    path = os.path.join(output_dir, OUTPUT_FILENAME)
+    with open(path, "w", encoding="utf-8") as handle:
+        handle.write(BOSS_NAME)
 
 
 if __name__ == "__main__":
